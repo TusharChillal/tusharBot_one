@@ -1,6 +1,7 @@
 # 🤖 TusharBot One – ROS2 Modular Rover Platform
 
 **TusharBot One** is a modular, ROS2-powered differential drive rover platform designed for rapid experimentation in robotics, teleoperation, and perception-based control. It is built with a scalable architecture, efficient power distribution, and clear separation of hardware/software components — making it ideal for extending into SLAM, GPS navigation, or autonomous exploration.
+![tusharBor_one](https://github.com/user-attachments/assets/52df32cd-5366-4c4f-b9cf-36f8c8bef622)
 
 ---
 

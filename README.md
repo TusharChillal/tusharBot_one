@@ -1,18 +1,35 @@
 # 🤖 TusharBot One – ROS2 Modular Rover Platform
 
+![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)
+![ROS2](https://img.shields.io/badge/ROS2-Jazzy-green)
+
 **TusharBot One** is a modular, ROS2-powered differential drive rover platform designed for rapid experimentation in robotics, teleoperation, and perception-based control. It is built with a scalable architecture, efficient power distribution, and clear separation of hardware/software components — making it ideal for extending into SLAM, GPS navigation, or autonomous exploration.
+
 ![tusharBor_one](https://github.com/user-attachments/assets/52df32cd-5366-4c4f-b9cf-36f8c8bef622)
+
+---
+
+## 📋 Table of Contents
+- [Key Highlights](#-key-highlights)
+- [Hardware Components](#-hardware-components)
+- [System Architecture](#-system-architecture)
+- [Installation](#-installation)
+- [Usage](#-usage)
+- [Configuration](#-configuration)
+- [Troubleshooting](#-troubleshooting)
+- [Contributing](#-contributing)
+- [License](#-license)
 
 ---
 
 ## 🚀 Key Highlights
 
-- 🔧 **Modular ROS2 Architecture** – Independent nodes for control, serial communication, and vision
-- 🔌 **Custom Power System** – Li-ion battery + BMS + buck converters for clean, reliable power
-- 🎮 **Joystick & Keyboard Teleoperation** – Integrates `teleop_twist_joy` and `teleop_twist_keyboard`
-- 📷 **Vision-Based Tracking** – Face and hand tracking nodes included for interactive robotics
-- ⚙️ **Microcontroller Flexibility** – ESP32 handles motor control via serial PWM bridge
-- 🧠 **Sensor-Ready Design** – Future expansion: GPS, IMU, Lidar, SLAM, servo pan/tilt camera
+- 🔧 **Modular ROS2 Architecture** – Independent nodes for control, serial communication, and vision.
+- 🔌 **Custom Power System** – Li-ion battery + BMS + buck converters for clean, reliable power.
+- 🎮 **Joystick & Keyboard Teleoperation** – Integrates `teleop_twist_joy` and `teleop_twist_keyboard`.
+- 📷 **Vision-Based Tracking** – Face and hand tracking nodes included for interactive robotics.
+- ⚙️ **Microcontroller Flexibility** – ESP32 handles motor control via serial PWM bridge.
+- 🧠 **Sensor-Ready Design** – Future expansion: GPS, IMU, Lidar, SLAM, servo pan/tilt camera.
 
 ---
 
@@ -32,61 +49,123 @@
 
 ---
 
-🧭 System Flow (ROS2 + ESP32 + Perception)
+## 🧭 System Architecture
 
-# Joystick Mode
-[Joystick/Gamepad]
-      ↓
-[teleop_twist_joy Node]
-      ↓
-[joystick_controller.py]
-      ↓
-[esp32_serial_bridge.py]
-      ↓
-[ESP32 PWM Logic]
-      ↓
-[L298N Motor Driver] → Motors
+### Joystick Mode
+```mermaid
+graph TD;
+    Joystick[Joystick/Gamepad] -->|USB/BT| JoyNode[joy_node];
+    JoyNode -->|/joy| TeleopNode[teleop_twist_joy];
+    TeleopNode -->|/cmd_vel| JoystickController[joystick_controller.py];
+    JoystickController -->|/motor_commands| ESP32Bridge[esp32_serial_bridge.py];
+    ESP32Bridge -->|Serial| ESP32[ESP32 Microcontroller];
+    ESP32 -->|PWM| MotorDriver[L298N Motor Driver];
+    MotorDriver --> Motors[DC Motors];
+```
 
-# Optional Camera Tracking
-[USB Camera]
-      ↓
-[face_tracker.py / hand_rover_controller.py]
-      ↓
-[Twist Messages]
-      ↓
-[ESP32] → Motors
+### Vision Tracking Mode
+```mermaid
+graph TD;
+    Camera[USB Camera] -->|rpicam-vid| Streamer[camera_streamer.py];
+    Streamer -->|/camera/image_raw| Tracker[face_tracker.py / hand_rover_controller.py];
+    Tracker -->|/motor_commands| ESP32Bridge[esp32_serial_bridge.py];
+    Tracker -->|/servo_commands| ESP32Bridge;
+```
 
 ---
 
-## 📁 Project Folder Structure
+## 📥 Installation
 
+### Prerequisites
+- **ROS 2 Jazzy** installed on Raspberry Pi 5.
+- **Python 3** with dependencies (`pyserial`, `opencv-python`, `mediapipe`).
+- **ESP32** flashed with provided firmware.
+
+### Building the Package
+1.  **Clone the repository** into your ROS 2 workspace `src` folder:
+    ```bash
+    cd ~/ros2_ws/src
+    git clone https://github.com/yourusername/tusharBot_one.git
+    ```
+
+2.  **Install dependencies**:
+    ```bash
+    cd ~/ros2_ws
+    rosdep install --from-paths src --ignore-src -r -y
+    ```
+
+3.  **Build the workspace**:
+    ```bash
+    colcon build --packages-select tusharBot_one
+    ```
+
+4.  **Source the setup file**:
+    ```bash
+    source install/setup.bash
+    ```
+
+---
+
+## 🕹️ Usage
+
+### 1. Basic Control (Joystick)
+Launch the robot control system with joystick support:
 ```bash
-tusharBot_one/
-├── README.md                  # This file
-├── LICENSE                    # Apache-2.0 license
-├── .gitignore                 # Ignore ROS2/Python/build files
-├── docs/                      # Media, diagrams, and demo video
-│   ├── rover_top.jpg
-│   ├── rover_side.jpg
-│   ├── wiring_diagram.png
-│   └── demo_video.mp4
-├── firmware/                  # ESP32 motor control firmware
-│   └── esp32_motor_controller.ino
-├── src/
-│   └── tusharBot_one/         # ROS2 Python package
-│       ├── launch/            # ROS2 launch files
-│       │   ├── robot_control.launch.py
-│       │   └── tracking.launch.py
-│       ├── resource/          # Package resource index
-│       │   └── tusharBot_one
-│       ├── tusharBot_one/     # ROS2 nodes
-│       │   ├── __init__.py
-│       │   ├── esp32_serial_bridge.py
-│       │   ├── joystick_controller.py
-│       │   ├── hand_rover_controller.py
-│       │   ├── camera_streamer.py
-│       │   └── face_tracker.py
-│       ├── test/              # Unit test skeletons (optional)
-│       ├── package.xml        # ROS2 package manifest
-│       ├── setup.py           # Colcon build setup
-│       └── setup.cfg          # Python metadata
+ros2 launch tusharBot_one robot_control.launch.py
+```
+
+### 2. Vision Tracking
+Launch the face tracking system:
+```bash
+ros2 launch tusharBot_one tracking.launch.py
+```
+
+### 3. Hand Gesture Control
+Run the hand gesture controller node:
+```bash
+ros2 run tusharBot_one hand_rover_controller
+```
+
+---
+
+## ⚙️ Configuration
+
+### Serial Port
+The `esp32_serial_bridge` node uses `/dev/ttyACM0` by default. You can change this via launch argument:
+```bash
+ros2 launch tusharBot_one robot_control.launch.py serial_port:=/dev/ttyUSB0
+```
+
+### Camera Settings
+Camera resolution and framerate can be adjusted in `camera_streamer.py` or via parameters (if implemented).
+
+---
+
+## ❓ Troubleshooting
+
+- **Serial Permission Denied**:
+  Ensure your user is in the `dialout` group:
+  ```bash
+  sudo usermod -aG dialout $USER
+  ```
+  Log out and back in for changes to take effect.
+
+- **Camera Not Working**:
+  Check if `rpicam-vid` is available and the camera is connected properly.
+
+- **Motors Not Moving**:
+  - Check battery voltage.
+  - Verify ESP32 is powered and LED is on.
+  - Check connections between ESP32 and Motor Driver.
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for details on how to contribute to this project.
+
+---
+
+## 📄 License
+
+This project is licensed under the Apache 2.0 License - see the [LICENSE](LICENSE) file for details.

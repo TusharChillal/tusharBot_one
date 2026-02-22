@@ -3,9 +3,9 @@
 <package format="3">
   <name>tusharBot_one</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
-  <maintainer email="tushar@todo.todo">tushar</maintainer>
-  <license>TODO: License declaration</license>
+  <description>ROS2 package for TusharBot with ESP32 serial communication, joystick control, camera streaming, face tracking, and hand-controlled rover alignment</description>
+  <maintainer email="tushar@example.com">tushar</maintainer>
+  <license>Apache-2.0</license>
 
   <depend>rclpy</depend>
 

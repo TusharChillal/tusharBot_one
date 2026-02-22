@@ -19,7 +19,7 @@ setup(
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='tushar',
-    maintainer_email='tushar@todo.todo',
+    maintainer_email='tushar@example.com',
     description='ROS2 package for TusharBot with ESP32 serial communication, joystick control, camera streaming, face tracking, and hand-controlled rover alignment',
     license='Apache-2.0',
     tests_require=['pytest'],

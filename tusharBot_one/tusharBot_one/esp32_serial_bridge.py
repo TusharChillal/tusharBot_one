@@ -10,10 +10,14 @@ class ESP32SerialBridge(Node):
     def __init__(self):
         super().__init__('esp32_serial_bridge')
         
+        # Declare parameter
+        self.declare_parameter('serial_port', '/dev/ttyACM0')
+        serial_port = self.get_parameter('serial_port').value
+
         # Serial connection to ESP32
         try:
-            self.ser = serial.Serial('/dev/ttyACM0', 115200, timeout=1)
-            self.get_logger().info("Connected to ESP32 over serial on /dev/ttyACM0")
+            self.ser = serial.Serial(serial_port, 115200, timeout=1)
+            self.get_logger().info(f"Connected to ESP32 over serial on {serial_port}")
         except serial.SerialException as e:
             self.get_logger().error(f"Serial connection failed: {e}")
             self.ser = None

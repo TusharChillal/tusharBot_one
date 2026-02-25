@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+*.so
+.vscode/
+.idea/
+*.egg-info/
+build/
+install/
+log/

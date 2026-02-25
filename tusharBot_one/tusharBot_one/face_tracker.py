@@ -30,6 +30,13 @@ class FaceTracker(Node):
             '/servo_commands',
             10
         )
+
+        # Publisher for debug image
+        self.debug_publisher = self.create_publisher(
+            Image,
+            '/face_tracker/debug_image',
+            10
+        )
         
         # Declare parameters
         self.declare_parameter('target_x', 320)  # Center X for 640 width
@@ -82,16 +89,28 @@ class FaceTracker(Node):
             # Perform face detection
             results = self.face_detector.process(rgb_image)
             
+            # Create debug image
+            debug_image = cv_image.copy()
+            cv2.line(debug_image, (target_x - 10, target_y), (target_x + 10, target_y), (0, 255, 0), 2)
+            cv2.line(debug_image, (target_x, target_y - 10), (target_x, target_y + 10), (0, 255, 0), 2)
+
             if results.detections:
-                self.process_face_detections(results.detections, width, height, target_x, target_y)
+                self.process_face_detections(results.detections, width, height, target_x, target_y, debug_image)
                 self.face_lost_counter = 0
             else:
                 self.handle_no_face_detected()
+
+            # Publish debug image
+            try:
+                debug_msg = self.bridge.cv2_to_imgmsg(debug_image, encoding="bgr8")
+                self.debug_publisher.publish(debug_msg)
+            except Exception as e:
+                self.get_logger().error(f"Error publishing debug image: {e}")
                 
         except Exception as e:
             self.get_logger().error(f"Error processing image: {e}")
 
-    def process_face_detections(self, detections, width, height, target_x, target_y):
+    def process_face_detections(self, detections, width, height, target_x, target_y, debug_image=None):
         """Process detected faces and control servos"""
         # Use the first (most confident) detection
         detection = detections[0]
@@ -101,6 +120,18 @@ class FaceTracker(Node):
         cx = int((bbox.xmin + bbox.width / 2) * width)
         cy = int((bbox.ymin + bbox.height / 2) * height)
         
+        if debug_image is not None:
+             # Draw bbox
+             xmin = int(bbox.xmin * width)
+             ymin = int(bbox.ymin * height)
+             w = int(bbox.width * width)
+             h = int(bbox.height * height)
+             cv2.rectangle(debug_image, (xmin, ymin), (xmin + w, ymin + h), (0, 255, 0), 2)
+
+             # Draw center and error line
+             cv2.circle(debug_image, (cx, cy), 5, (0, 0, 255), -1)
+             cv2.line(debug_image, (cx, cy), (target_x, target_y), (0, 255, 255), 2)
+
         # Calculate error from target position
         error_x = cx - target_x
         error_y = cy - target_y

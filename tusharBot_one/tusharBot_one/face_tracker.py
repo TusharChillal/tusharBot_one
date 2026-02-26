@@ -30,6 +30,13 @@ class FaceTracker(Node):
             '/servo_commands',
             10
         )
+
+        # Publisher for debug image
+        self.debug_publisher = self.create_publisher(
+            Image,
+            'face_tracker/debug_image',
+            10
+        )
         
         # Declare parameters
         self.declare_parameter('target_x', 320)  # Center X for 640 width
@@ -76,6 +83,12 @@ class FaceTracker(Node):
             target_x = self.target_x_param if self.target_x_param != 320 else width // 2
             target_y = self.target_y_param if self.target_y_param != 240 else height // 2
             
+            # Create debug image
+            debug_image = cv_image.copy()
+            # Draw target crosshair (green)
+            cv2.line(debug_image, (target_x - 10, target_y), (target_x + 10, target_y), (0, 255, 0), 2)
+            cv2.line(debug_image, (target_x, target_y - 10), (target_x, target_y + 10), (0, 255, 0), 2)
+
             # Convert BGR to RGB for MediaPipe
             rgb_image = cv2.cvtColor(cv_image, cv2.COLOR_BGR2RGB)
             
@@ -83,15 +96,20 @@ class FaceTracker(Node):
             results = self.face_detector.process(rgb_image)
             
             if results.detections:
-                self.process_face_detections(results.detections, width, height, target_x, target_y)
+                self.process_face_detections(results.detections, width, height, target_x, target_y, debug_image)
                 self.face_lost_counter = 0
             else:
                 self.handle_no_face_detected()
+
+            # Publish debug image
+            debug_msg = self.bridge.cv2_to_imgmsg(debug_image, encoding="bgr8")
+            debug_msg.header = msg.header
+            self.debug_publisher.publish(debug_msg)
                 
         except Exception as e:
             self.get_logger().error(f"Error processing image: {e}")
 
-    def process_face_detections(self, detections, width, height, target_x, target_y):
+    def process_face_detections(self, detections, width, height, target_x, target_y, debug_image=None):
         """Process detected faces and control servos"""
         # Use the first (most confident) detection
         detection = detections[0]
@@ -105,6 +123,21 @@ class FaceTracker(Node):
         error_x = cx - target_x
         error_y = cy - target_y
         
+        # Draw debug info if image provided
+        if debug_image is not None:
+            # Draw bounding box
+            xmin = int(bbox.xmin * width)
+            ymin = int(bbox.ymin * height)
+            w = int(bbox.width * width)
+            h = int(bbox.height * height)
+            cv2.rectangle(debug_image, (xmin, ymin), (xmin + w, ymin + h), (0, 255, 255), 2)
+
+            # Draw face center
+            cv2.circle(debug_image, (cx, cy), 5, (0, 0, 255), -1)
+
+            # Draw error line (blue)
+            cv2.line(debug_image, (cx, cy), (target_x, target_y), (255, 0, 0), 2)
+
         # Proportional control
         pan_adjustment = error_x * self.pan_k
         tilt_adjustment = error_y * self.tilt_k

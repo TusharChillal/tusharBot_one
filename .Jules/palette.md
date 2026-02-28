@@ -1,0 +1,3 @@
+## 2024-05-18 - Actionable CLI Error Messages in Hardware Projects
+**Learning:** In hardware robotics projects (like ROS2/ESP32 platforms), traditional visual UI often doesn't exist. The primary "interface" and accessibility surface is the command line and application logs. When hardware components fail to connect, generic errors create a terrible user experience that leaves users lost.
+**Action:** Always intercept connection failures (like `SerialException`) and enrich them with actionable steps (e.g., suggesting permission fixes) and dynamic discovery (e.g., listing actually available ports on the machine). This transforms a dead-end error into a guided troubleshooting experience.

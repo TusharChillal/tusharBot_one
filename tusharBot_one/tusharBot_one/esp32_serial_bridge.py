@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import serial
+import serial.tools.list_ports
 import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import Twist
@@ -11,11 +12,23 @@ class ESP32SerialBridge(Node):
         super().__init__('esp32_serial_bridge')
         
         # Serial connection to ESP32
+        port_name = '/dev/ttyACM0'
         try:
-            self.ser = serial.Serial('/dev/ttyACM0', 115200, timeout=1)
-            self.get_logger().info("Connected to ESP32 over serial on /dev/ttyACM0")
+            self.ser = serial.Serial(port_name, 115200, timeout=1)
+            self.get_logger().info(f"Connected to ESP32 over serial on {port_name}")
         except serial.SerialException as e:
             self.get_logger().error(f"Serial connection failed: {e}")
+            self.get_logger().info("Hint: Check permissions (e.g., 'sudo usermod -a -G dialout $USER') or verify the port.")
+
+            # Suggest available ports
+            available_ports = list(serial.tools.list_ports.comports())
+            if available_ports:
+                self.get_logger().info("Available serial ports:")
+                for port in available_ports:
+                    self.get_logger().info(f"  - {port.device}: {port.description}")
+            else:
+                self.get_logger().info("No serial ports found. Is the ESP32 plugged in?")
+
             self.ser = None
             return
         

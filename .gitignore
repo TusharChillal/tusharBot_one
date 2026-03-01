@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ROS2 build files
+build/
+install/
+log/

@@ -1,0 +1,3 @@
+## 2024-05-15 - Actionable CLI Errors as Hardware UX
+**Learning:** For headless hardware applications (like ROS2 rover platforms), there is no visual UI. The primary UX surface becomes the CLI logs and error messages. When hardware connections fail (e.g., serial port not found), a generic error is unhelpful. A good hardware UX must guide the user to the correct configuration immediately.
+**Action:** When catching hardware connection exceptions (like `serial.SerialException`), automatically query the system for available hardware interfaces (e.g., `serial.tools.list_ports.comports()`) and list them in the error output so the user immediately knows their options without running external commands.

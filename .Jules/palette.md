@@ -1,0 +1,3 @@
+## 2024-05-24 - Headless App CLI UX
+**Learning:** CLI error logs are the primary UX surface for headless hardware applications, as standard graphical interfaces aren't available to end users. A silent hardware failure provides terrible UX, leaving users confused without actionable feedback.
+**Action:** Always provide actionable system context (e.g., listing available connected devices) when a primary hardware connection fails.

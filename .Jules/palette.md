@@ -1,0 +1,3 @@
+## 2024-05-24 - Headless App Error Messages
+**Learning:** For headless hardware applications, error messages in the CLI and application logs act as the primary UX surface since there is no visual UI. Providing actionable information (like listing available ports) directly within the error log significantly improves usability and reduces debugging time.
+**Action:** When working on headless or CLI-driven applications, ensure that error logs provide not just the failure reason, but also contextual data (like available devices, paths, or valid options) to guide the user toward an immediate solution.

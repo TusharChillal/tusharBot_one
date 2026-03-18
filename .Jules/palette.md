@@ -1,0 +1,3 @@
+## 2024-05-15 - Headless Hardware Application Error UX
+**Learning:** In headless hardware applications where a visual UI is lacking, actionable CLI error messages and application logs serve as the primary UX surface. Providing context during failure (like listing available serial ports when a connection fails) significantly improves troubleshooting usability over generic failure errors.
+**Action:** When a critical hardware connection fails (like serial ports or cameras), wrap the exception with logic to list available options (e.g., `serial.tools.list_ports.comports()`) or specific troubleshooting steps (e.g., check permissions) so the user doesn't hit a dead end.

@@ -1,0 +1,3 @@
+## 2024-03-24 - Actionable CLI Error Messages for Headless Hardware
+**Learning:** In headless hardware applications (like robotics nodes), operators rely entirely on CLI logs for troubleshooting. Standard error messages (e.g., "Serial connection failed") are unhelpful when configuring hardware connections because they lack context about the current system state.
+**Action:** When handling expected initialization errors (like serial connection failures), always print contextual system information (such as a list of available serial ports) alongside the error log. This transforms a dead-end error into an actionable troubleshooting step, dramatically improving the developer/operator experience.

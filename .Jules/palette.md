@@ -1,0 +1,3 @@
+## 2024-05-24 - Actionable Errors in Headless Systems
+**Learning:** In headless robotics applications, expected hardware initialization errors (like missing serial devices) result in poor UX when they just fail silently or throw generic errors. Without visual UIs, operators depend entirely on CLI logs for state awareness.
+**Action:** Always intercept expected connection exceptions to print contextual environment states (e.g. automatically listing available `/dev/tty*` ports when the target serial connection fails) so the error becomes an actionable troubleshooting step.

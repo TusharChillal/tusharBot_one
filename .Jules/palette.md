@@ -1,0 +1,3 @@
+## 2024-05-24 - Headless Application UX
+**Learning:** In headless applications or robotics systems, CLI logs *are* the UI. When an expected initialization error occurs (like a missing hardware connection), a standard error message creates a dead-end for the operator.
+**Action:** When handling expected initialization errors (e.g., serial connection failures), always print contextual system information (such as available ports) alongside the error log. This ensures CLI error messages remain actionable for operators.

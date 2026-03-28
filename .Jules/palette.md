@@ -1,0 +1,3 @@
+## 2026-03-28 - Actionable CLI Error Messaging for Headless Systems
+**Learning:** For headless hardware applications, CLI error logs act as the primary UX surface. Providing contextual system information alongside initialization errors (like available ports) significantly reduces operator friction compared to generic failure messages.
+**Action:** When handling expected initialization errors (e.g., serial connection failures), always print contextual system information alongside the error log to ensure CLI error messages remain actionable for operators.

@@ -1,0 +1,3 @@
+## 2026-03-29 - Actionable CLI Logs as Primary UX Surface
+**Learning:** In headless applications or robotic platforms, the primary UX surface is the application logs and CLI error messages. Opaque error messages like "Serial connection failed" cause poor user experiences. Operators need actionable contextual information (e.g., listing available `/dev/tty*` ports) directly in the error output to resolve initialization issues immediately.
+**Action:** When handling expected hardware initialization errors (like serial port connection failures), always query and log the relevant system context (e.g., available ports, connected devices) alongside the error message.

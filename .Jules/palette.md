@@ -1,0 +1,3 @@
+## 2024-05-24 - Contextual Hardware Logs
+**Learning:** For headless hardware applications like this rover, the primary "UX" for developers and operators lies in the CLI logs. Standard error messages like "connection failed" are often insufficient. Providing contextual system information (e.g., listing available serial ports) transforms a dead-end error into an actionable troubleshooting step.
+**Action:** When handling expected initialization failures (like missing devices or ports), proactively fetch and print the system state (e.g., `serial.tools.list_ports.comports()`) to guide the user to a solution immediately without requiring them to run external diagnostic commands.

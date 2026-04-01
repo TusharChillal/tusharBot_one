@@ -1,0 +1,3 @@
+## 2024-05-24 - Actionable CLI Error Messages
+**Learning:** For headless hardware applications where the CLI logs are the primary UX surface, standard connection errors (like `/dev/ttyACM0 not found`) provide a poor developer/operator experience because they require external commands to debug. Surfacing contextual system information—such as listing all available serial ports sorted by device name—directly within the error log transforms a frustrating dead-end into an immediately actionable diagnostic tool.
+**Action:** When handling expected initialization errors (e.g., serial connection failures), always query and print the relevant system state (like available ports or interfaces) alongside the error message to make the logs actionable.

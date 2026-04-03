@@ -1,0 +1,3 @@
+## 2024-05-24 - Headless CLI Actionability
+**Learning:** For headless hardware applications lacking a visual UI, standard connection errors (e.g., "Serial connection failed") provide a poor user experience by not offering paths to resolve the issue. Operators have no UI to select ports.
+**Action:** Always append contextual system information, such as the available serial ports, directly into error logs for expected initialization failures so CLI operators can immediately identify misconfigurations or missing hardware.

@@ -15,7 +15,14 @@ class ESP32SerialBridge(Node):
             self.ser = serial.Serial('/dev/ttyACM0', 115200, timeout=1)
             self.get_logger().info("Connected to ESP32 over serial on /dev/ttyACM0")
         except serial.SerialException as e:
+            import serial.tools.list_ports
+            ports = sorted(serial.tools.list_ports.comports(), key=lambda p: p.device)
+            available_ports = [p.device for p in ports]
             self.get_logger().error(f"Serial connection failed: {e}")
+            if available_ports:
+                self.get_logger().info(f"Available serial ports: {', '.join(available_ports)}")
+            else:
+                self.get_logger().info("No serial ports available. Check your connection.")
             self.ser = None
             return
         

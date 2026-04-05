@@ -1,0 +1,3 @@
+## 2025-02-14 - Actionable CLI Errors for Hardware Interaction
+**Learning:** For headless hardware applications like this rover, standard stack traces or generic "connection failed" errors offer poor UX. Operators need immediate, actionable context (like a list of available serial ports) within the CLI error log itself when expected initialization fails (e.g., serial connection failure).
+**Action:** Always wrap hardware connection initialization in try/except blocks and append contextual system state (e.g., listing active ports using `serial.tools.list_ports.comports()`) to the error output to guide the operator's next steps.

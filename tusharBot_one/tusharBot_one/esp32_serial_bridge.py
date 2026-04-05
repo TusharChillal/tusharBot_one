@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import serial
+import serial.tools.list_ports
 import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import Twist
@@ -16,6 +17,12 @@ class ESP32SerialBridge(Node):
             self.get_logger().info("Connected to ESP32 over serial on /dev/ttyACM0")
         except serial.SerialException as e:
             self.get_logger().error(f"Serial connection failed: {e}")
+            ports = sorted(serial.tools.list_ports.comports(), key=lambda p: p.device)
+            if ports:
+                port_list = ", ".join([f"{p.device} ({p.description})" for p in ports])
+                self.get_logger().info(f"Available serial ports: {port_list}")
+            else:
+                self.get_logger().info("No serial ports found on the system.")
             self.ser = None
             return
         
